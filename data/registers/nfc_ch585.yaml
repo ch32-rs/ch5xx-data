@@ -1,0 +1,216 @@
+# CH585/CH584 NFC-A controller, analog front-end, and Crypto1 accelerator.
+# Base address 0x4000E000 (listed in CH585SFR.h memory map comment as +E000H - E3FFH).
+# The datasheet and the SVD omit this register map.
+#
+# Modes:
+# - PCD (reader): hardware TX/RX engine with a shared 16-bit FIFO (FIFO_DATA),
+#   bit counter (BIT_CNT), hardware RX timeout (RX_TIMEOUT), and NFC_IRQn.
+# - PICC (card emulation) / Sniffer: 0x4000E000 acts as analog front-end only
+#   (CTRL = 0x48, ANACTRL gain/load-modulation); baseband RX/TX run on TMR0/TMR3
+#   in 13.56 MHz clock mode with local DMA.
+# - Crypto1: combinational 1-cycle LFSR feedback + f20 keystream evaluator at
+#   +0x18/+0x1C/+0x20 (write 48-bit state, execute one NOP, read CRYPTO1_OUT).
+
+block/NFC:
+  description: NFC-A controller, analog front-end, and Crypto1 accelerator.
+  items:
+  - name: CTRL
+    description: RW, NFC mode and TX/RX control register.
+    byte_offset: 0
+    bit_size: 8
+    fieldset: CTRL
+  - name: INTEN
+    description: RW, NFC interrupt enable register.
+    byte_offset: 1
+    bit_size: 8
+    fieldset: INTEN
+  - name: CFG2
+    description: RW, NFC demodulator mode configuration register.
+    byte_offset: 2
+    bit_size: 8
+    fieldset: CFG2
+  - name: INTFLAG
+    description: RW1C/RO, NFC interrupt flags (bits 5:0, write 1 to clear) and low-power antenna status (bit 8 RO).
+    byte_offset: 4
+    bit_size: 16
+    fieldset: INTFLAG
+  - name: BIT_CNT
+    description: RW, TX on-air bit count (write; 9 per full byte + trailing bits) / RX received bit count (read at the end of the reception; until then it keeps the TX count). Parity bits included, SOF/EOF excluded.
+    byte_offset: 8
+    bit_size: 16
+  - name: FIFO_DATA
+    description: "RW, shared 16-bit TX/RX FIFO port, 8 words. Received words that come while it is full are lost. TX: one word per byte, data in bits 7:0 (sent LSB first) and its parity bit in bit 8; a trailing partial byte carries no parity. RX: contiguous bit stream, 16 bits per word, each byte followed by its parity bit. The hardware neither computes nor checks parity."
+    byte_offset: 12
+    bit_size: 16
+  - name: RX_TIMEOUT
+    description: "RW, hardware PCD RX timeout in 8/fc (~0.59 us) ticks: 0xFFFF is 38.66 ms (FWI 7), 0 expires immediately. Starts when TX ends and stops the receiver on expiry even with IRQ_RX_TIMEOUT masked; reloading it does not resume reception until the next TX completes."
+    byte_offset: 16
+    bit_size: 16
+  - name: ANACTRL
+    description: RW, NFC analog front-end control (RX threshold/gain, PICC load modulation, LP detector, TX drive). PCD start does not reprogram it; bits 2, 3, 6-8 and 15 are undocumented (bit 2 reads 1 after reset on a CH585M).
+    byte_offset: 20
+    bit_size: 16
+    fieldset: ANACTRL
+  - name: CRYPTO1_LFSR_L
+    description: WO, Crypto1 48-bit LFSR state bits [31:0].
+    byte_offset: 24
+    access: Write
+    bit_size: 32
+  - name: CRYPTO1_LFSR_H
+    description: WO, Crypto1 48-bit LFSR state bits [47:32].
+    byte_offset: 28
+    access: Write
+    bit_size: 16
+  - name: CRYPTO1_OUT
+    description: RO, Crypto1 combinational output (valid after 1 NOP).
+    byte_offset: 32
+    access: Read
+    bit_size: 8
+    fieldset: CRYPTO1_OUT
+  - name: REC_NOISE
+    description: RO, receiver background noise measurement.
+    byte_offset: 40
+    access: Read
+    bit_size: 16
+
+fieldset/CTRL:
+  description: RW, NFC mode and TX/RX control register.
+  bit_size: 8
+  fields:
+  - name: TX_START
+    description: Start PCD transmission. Software clears it after TX_DONE.
+    bit_offset: 0
+    bit_size: 1
+  - name: RESET
+    description: Soft-reset NFC controller (pulse 1, NOP, then write mode).
+    bit_offset: 1
+    bit_size: 1
+  - name: ANTENNA_ON
+    description: Enable 13.56 MHz RF carrier output in PCD mode.
+    bit_offset: 2
+    bit_size: 1
+  - name: RX_WAIT
+    description: Set with TX_START when an answer is expected (CTRL |= 0x09), and with PICC_MODE for card emulation. While it is set, the reader receives the answer after the frame and runs the receive timeout, even with RX_EN clear.
+    bit_offset: 3
+    bit_size: 1
+  - name: RX_EN
+    description: Set by software at TX_DONE while the answer is still to come (CTRL |= 0x18), and cleared by software when the transfer ends.
+    bit_offset: 4
+    bit_size: 1
+  - name: PCD_MODE
+    description: Hardware PCD receive/decoder engine. The reader starts with CTRL = 0x24 (this bit and ANTENNA_ON).
+    bit_offset: 5
+    bit_size: 1
+  - name: PICC_MODE
+    description: Route the demodulated envelope to the TMR0 capture input. Set by PICC, sniffer (CTRL = 0x48) and software-PCD receive (CTRL = 0x4C), so not strictly a PICC mode bit.
+    bit_offset: 6
+    bit_size: 1
+
+fieldset/INTEN:
+  description: RW, NFC interrupt enable register.
+  bit_size: 8
+  fields:
+  - name: TX_DONE
+    description: Enable TX completion interrupt.
+    bit_offset: 0
+    bit_size: 1
+  - name: RX_DONE
+    description: Enable RX completion interrupt.
+    bit_offset: 1
+    bit_size: 1
+  - name: RX_FIFO_TH
+    description: Enable RX FIFO threshold interrupt (5 words ready).
+    bit_offset: 2
+    bit_size: 1
+  - name: TX_FIFO_TH
+    description: Enable TX FIFO threshold interrupt (space for 5 words).
+    bit_offset: 3
+    bit_size: 1
+  - name: RX_COLLISION
+    description: Enable RX bit-collision interrupt.
+    bit_offset: 4
+    bit_size: 1
+  - name: RX_TIMEOUT
+    description: Enable RX timeout (overtime) interrupt.
+    bit_offset: 5
+    bit_size: 1
+
+fieldset/CFG2:
+  description: RW, NFC demodulator mode configuration register.
+  bit_size: 8
+  fields:
+  - name: VERSION2_MODE
+    description: Enable the V2 demodulator mode (not used by the reader).
+    bit_offset: 4
+    bit_size: 1
+
+fieldset/INTFLAG:
+  description: RW1C/RO, NFC interrupt flags and low-power antenna status.
+  bit_size: 16
+  fields:
+  - name: TX_DONE
+    description: TX completion flag (write 1 to clear).
+    bit_offset: 0
+    bit_size: 1
+  - name: RX_DONE
+    description: RX completion flag (write 1 to clear).
+    bit_offset: 1
+    bit_size: 1
+  - name: RX_FIFO_TH
+    description: RX FIFO threshold flag (write 1 to clear).
+    bit_offset: 2
+    bit_size: 1
+  - name: TX_FIFO_TH
+    description: TX FIFO threshold flag (write 1 to clear).
+    bit_offset: 3
+    bit_size: 1
+  - name: RX_COLLISION
+    description: RX bit-collision flag (write 1 to clear).
+    bit_offset: 4
+    bit_size: 1
+  - name: RX_TIMEOUT
+    description: RX timeout flag (write 1 to clear).
+    bit_offset: 5
+    bit_size: 1
+  - name: LP_STATUS
+    description: RO, antenna peak voltage below LP_CTRL threshold.
+    bit_offset: 8
+    bit_size: 1
+
+fieldset/ANACTRL:
+  description: RW, NFC analog front-end control register.
+  bit_size: 16
+  fields:
+  - name: REC_THRESHOLD
+    description: Receiver threshold (0=100mV, 1=150mV, 2=200mV, 3=250mV).
+    bit_offset: 0
+    bit_size: 2
+  - name: REC_GAIN
+    description: Receiver gain (0=12dB, 1=18dB, 2=24dB, 3=30dB).
+    bit_offset: 4
+    bit_size: 2
+  - name: PICC_RSP_RS
+    description: PICC load-modulation resistor enable (3=enabled in PICC, 0=disabled in sniffer).
+    bit_offset: 9
+    bit_size: 2
+  - name: LP_CTRL
+    description: Low-power antenna peak threshold (0=0.5VDD, 1=0.6VDD, 2=0.7VDD, 3=0.8VDD).
+    bit_offset: 11
+    bit_size: 2
+  - name: OUT_DRV
+    description: PCD transmitter output drive strength (0=LEVEL0 .. 3=LEVEL3).
+    bit_offset: 13
+    bit_size: 2
+
+fieldset/CRYPTO1_OUT:
+  description: RO, Crypto1 combinational output.
+  bit_size: 8
+  fields:
+  - name: FEEDBACK
+    description: Next Crypto1 LFSR linear feedback bit.
+    bit_offset: 0
+    bit_size: 1
+  - name: KEYSTREAM
+    description: Crypto1 f20 filter keystream output bit.
+    bit_offset: 1
+    bit_size: 1
