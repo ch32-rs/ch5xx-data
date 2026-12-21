@@ -585,6 +585,25 @@
     - pin: PA8
       signal: LED7
 
+- name: NFC
+  address: 0x4000E000
+  registers:
+    kind: nfc
+    version: ch585
+    block: NFC
+  interrupts:
+    - signal: GLOBAL
+      interrupt: NFC
+  pins:
+    - pin: PB9
+      signal: NFCI
+    - pin: PB8
+      signal: NFCM
+    - pin: PB17
+      signal: NFC+
+    - pin: PB16
+      signal: NFC-
+
 - name: PFIC
   address: 0xE000E000
   registers:
