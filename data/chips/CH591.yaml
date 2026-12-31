@@ -9,7 +9,7 @@
 name: CH591
 family: QingKe RISC-V-based, BLE MCU
 subfamily: RISC-V Core BLE Wireless MCU
-product_type: QingKe V3C core, BLE
+product_type: QingKe V4C core, BLE
 packages:
   - name: CH591D
     package: QFN20
@@ -47,7 +47,7 @@ docs:
     name: ""
     url: https://www.wch.cn/products/CH591.html
 cores:
-  - name: qingke-v3c
+  - name: qingke-v4c
     arch: riscv
     peripherals: []
     include_peripherals:
