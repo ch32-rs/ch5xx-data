@@ -1,0 +1,33 @@
+# CH582/583, CH585 and CH592 block accesses in wchble and the ch32fun AES example.
+# No status, counter, IV or CCM behavior inferred from adjacent offsets.
+block/BLE_AES:
+  description: BLE AES single-block interface.
+  items:
+    - name: CFG
+      description: Block operation control.
+      byte_offset: 0
+      fieldset: CFG
+    - name: DATA
+      description: Input and output block, least significant byte first within each word.
+      byte_offset: 24
+      array:
+        len: 4
+        stride: 4
+    - name: KEY
+      description: Key input words in the same byte order as DATA.
+      byte_offset: 40
+      access: Write
+      array:
+        len: 4
+        stride: 4
+
+fieldset/CFG:
+  fields:
+    - name: START
+      description: Set to start. Hardware clears this bit when the block is ready.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESET
+      description: Engine reset control used before loading a block.
+      bit_offset: 8
+      bit_size: 1

@@ -1,0 +1,143 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH582/583.
+block/BLE_LLE:
+  description: BLE link-layer engine.
+  items:
+    - name: CMD
+      description: Link command and activity flags.
+      byte_offset: 0
+      fieldset: CMD
+    - name: CRC_AA_CFG
+      description: Link configuration.
+      byte_offset: 4
+      fieldset: CRC_AA_CFG
+    - name: IRQSTAT
+      description: Interrupt status (W1C). Write a mask of events to clear. Avoid read-modify-write.
+      byte_offset: 8
+      fieldset: IRQSTAT
+    - name: GUARD
+      description: Interrupt enables.
+      byte_offset: 12
+      fieldset: GUARD
+    - name: TIMING0
+      description: Link timing slot 0.
+      byte_offset: 20
+    - name: TIMING1
+      description: Link timing slot 1.
+      byte_offset: 28
+    - name: TIMING2
+      description: Link timing slot 2.
+      byte_offset: 36
+    - name: TIMING3
+      description: Link timing slot 3.
+      byte_offset: 44
+    - name: TIMING4
+      description: Link timing slot 4.
+      byte_offset: 52
+    - name: TIMING5
+      description: Link timing slot 5.
+      byte_offset: 60
+    - name: TIMING6
+      description: Link timing slot 6.
+      byte_offset: 68
+    - name: TIMING7
+      description: Link timing slot 7.
+      byte_offset: 76
+    - name: MODE
+      description: Link operation.
+      byte_offset: 80
+      fieldset: MODE
+    - name: WINDOW
+      description: Timer 0 countdown for calibration. Units are half microseconds.
+      byte_offset: 100
+    - name: TICK
+      description: Timer 1 countdown.
+      byte_offset: 104
+    - name: TMR2
+      description: Timer 2 countdown. Loads the receive window on CH582/583.
+      byte_offset: 108
+    - name: TX_BUF_PTR
+      description: Word-aligned transmit DMA buffer address.
+      byte_offset: 112
+    - name: RX_BUF_PTR
+      description: Word-aligned receive DMA buffer address.
+      byte_offset: 116
+
+fieldset/CMD:
+  fields:
+    - name: RX
+      description: Write to start reception. Reads active while receiving.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX
+      description: Write to start transmission. Reads active while transmitting.
+      bit_offset: 1
+      bit_size: 1
+    - name: FORCE_STOP
+      description: Request a stop.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/CRC_AA_CFG:
+  fields:
+    - name: AUTO
+      description: Link control bit used for automatic sequencing.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/IRQSTAT:
+  fields:
+    - name: RX_DONE
+      description: Receive completion event.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: Transmit completion event.
+      bit_offset: 1
+      bit_size: 1
+    - name: TMR0
+      description: Timer 0 event.
+      bit_offset: 13
+      bit_size: 1
+    - name: TMR1
+      description: Timer 1 event.
+      bit_offset: 14
+      bit_size: 1
+    - name: TMR2
+      description: Timer 2 event.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/GUARD:
+  fields:
+    - name: RX_DONE
+      description: Enable RX_DONE interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: Enable TX_DONE interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: TMR0
+      description: Enable TMR0 interrupt.
+      bit_offset: 13
+      bit_size: 1
+    - name: TMR1
+      description: Enable TMR1 interrupt.
+      bit_offset: 14
+      bit_size: 1
+    - name: TMR2
+      description: Enable TMR2 interrupt.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MODE:
+  fields:
+    - name: OP
+      description: Operation (1 receive, 2 transmit, 5 calibration).
+      bit_offset: 0
+      bit_size: 3
+    - name: BIT7
+      description: Set for receive, transmit and calibration modes on CH582/583.
+      bit_offset: 7
+      bit_size: 1

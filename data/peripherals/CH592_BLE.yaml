@@ -1,0 +1,34 @@
+# Keep the family BLE window and IRQ names. Select decoded blocks per chip.
+- name: BLE_BB
+  address: 0x4000C100
+  registers:
+    kind: blebb
+    version: ch585
+    block: BLE_BB
+  interrupts:
+    - signal: GLOBAL
+      interrupt: BLEB
+
+- name: BLE_LLE
+  address: 0x4000C200
+  registers:
+    kind: blelle
+    version: ch585
+    block: BLE_LLE
+  interrupts:
+    - signal: GLOBAL
+      interrupt: BLEL
+
+- name: BLE_AES
+  address: 0x4000C300
+  registers:
+    kind: bleaes
+    version: ch583
+    block: BLE_AES
+
+- name: BLE_RFEND
+  address: 0x4000D000
+  registers:
+    kind: blerfend
+    version: ch592
+    block: BLE_RFEND

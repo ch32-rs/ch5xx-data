@@ -1,0 +1,58 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# The low 2 KiB of CH573 SRAM are outside the BLE DMA window.
+block/BLE_DMA:
+  description: Dedicated BLE DMA controller. Buffers must be word aligned within the 16 KiB window starting at 0x20004000.
+  items:
+    - name: CTRL
+      description: DMA control.
+      byte_offset: 0
+    - name: CFG08
+      description: DMA configuration.
+      byte_offset: 8
+    - name: CFG0C
+      description: DMA configuration.
+      byte_offset: 12
+    - name: TX_BUF_PTR
+      description: Transmit buffer pointer.
+      byte_offset: 16
+      fieldset: TX_BUF_PTR
+    - name: TX_BUF_PTR_ALT
+      description: Alternate transmit buffer pointer.
+      byte_offset: 20
+      fieldset: TX_BUF_PTR_ALT
+    - name: RX_BUF_PTR
+      description: Receive buffer pointer.
+      byte_offset: 24
+      fieldset: RX_BUF_PTR
+    - name: AUX1C
+      description: Auxiliary buffer pointer.
+      byte_offset: 28
+      fieldset: AUX1C
+
+fieldset/TX_BUF_PTR:
+  fields:
+    - name: OFFSET
+      description: Byte offset from 0x20004000.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/TX_BUF_PTR_ALT:
+  fields:
+    - name: OFFSET
+      description: Byte offset from 0x20004000.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/RX_BUF_PTR:
+  fields:
+    - name: OFFSET
+      description: Byte offset from 0x20004000.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/AUX1C:
+  fields:
+    - name: OFFSET
+      description: Byte offset from 0x20004000.
+      bit_offset: 0
+      bit_size: 14
