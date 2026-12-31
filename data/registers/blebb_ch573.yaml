@@ -30,7 +30,7 @@ block/BLE_BB:
       description: Baseband configuration.
       byte_offset: 52
     - name: STATR
-      description: Write zero to clear (W0C). Write the complement of the event mask.
+      description: CRC_ERR and CLKCAP are write-zero-to-clear (W0C). Writing one preserves the corresponding flag.
       byte_offset: 56
       fieldset: STATR
 
@@ -93,6 +93,6 @@ fieldset/STATR:
       bit_offset: 5
       bit_size: 1
     - name: CLKCAP
-      description: Receive capture event. Packet completion is reported separately by LLE.
+      description: Early receive capture preceding the LLE RX_PKT event.
       bit_offset: 6
       bit_size: 1

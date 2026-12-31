@@ -46,14 +46,14 @@ block/BLE_BB:
       description: Baseband configuration.
       byte_offset: 60
     - name: CH_IDX
-      description: Additional channel selection.
+      description: Channel-related index. Its effect on radio operation is unknown.
       byte_offset: 92
       fieldset: CH_IDX
 
 fieldset/CTRL:
   fields:
     - name: CHANNEL
-      description: BLE logical channel number.
+      description: BLE logical channel number. Transmissions on advertising channels 37 and 38 followed this field even when CH_IDX differed.
       bit_offset: 0
       bit_size: 6
     - name: WHITEN_OFF
@@ -131,6 +131,6 @@ fieldset/STATR:
 fieldset/CH_IDX:
   fields:
     - name: INDEX
-      description: Channel index.
+      description: Raw index used by the radio driver.
       bit_offset: 0
       bit_size: 9
