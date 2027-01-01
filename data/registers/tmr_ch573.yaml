@@ -27,6 +27,7 @@ block/TMR_FULL:
   - name: FIFO_COUNT
     description: RO, TMR_FULL FIFO count status.
     byte_offset: 7
+    bit_size: 8
     access: Read
     fieldset: FIFO_COUNT_FULL
   - name: COUNT
@@ -192,11 +193,12 @@ fieldset/CTRL_MOD:
 
 fieldset/FIFO_COUNT_FULL:
   description: RO, TMR_FULL FIFO count status.
+  bit_size: 8
   fields:
   - name: FIFO_COUNT
-    description: RW1, TMR_FULL FIFO count status.
+    description: Number of entries in the FIFO.
     bit_offset: 0
-    bit_size: 32
+    bit_size: 8
 
 fieldset/INTER_EN:
   description: RW, TMR_FULL interrupt enable.
