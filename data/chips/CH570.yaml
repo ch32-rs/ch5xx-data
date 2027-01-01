@@ -3,7 +3,7 @@
 name: CH570
 family: QingKe RISC-V-based, Wireless MCU
 subfamily: RISC-V Core 2.4G Wireless MCU
-product_type: QingKe V3A core
+product_type: QingKe V3C core
 packages:
   - name: CH570D
     package: QFN20
@@ -33,7 +33,7 @@ docs:
     name: ""
     url: https://www.wch.cn/products/CH572.html
 cores:
-  - name: qingke-v3a
+  - name: qingke-v3c
     arch: riscv
     peripherals: []
     include_peripherals:
