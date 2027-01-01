@@ -1,0 +1,152 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH585 and CH592.
+block/BLE_LLE:
+  description: BLE link-layer engine.
+  items:
+    - name: CMD
+      description: Link command and activity flags.
+      byte_offset: 0
+      fieldset: CMD
+    - name: CRC_AA_CFG
+      description: Link configuration. Word writes also affect CTRL06.
+      byte_offset: 4
+      fieldset: CRC_AA_CFG
+    - name: CTRL06
+      description: Read/write view of the upper halfword of CRC_AA_CFG. A halfword store preserves the lower halfword.
+      byte_offset: 6
+      access: ReadWrite
+      bit_size: 16
+    - name: IRQSTAT
+      description: Bits 2, 3, 17 and 18 are write-one-to-clear (W1C). Write only the event mask. Avoid read-modify-write.
+      byte_offset: 8
+      fieldset: IRQSTAT
+    - name: GUARD
+      description: Link control bits. WINDOW reload and TMR0 flag clearing were observed with bit 17 both set and clear. Interrupt routing is unverified.
+      byte_offset: 12
+      fieldset: GUARD
+    - name: TIMING0
+      description: Link timing slot 0.
+      byte_offset: 20
+    - name: TIMING1
+      description: Link timing slot 1.
+      byte_offset: 28
+    - name: TIMING2
+      description: Link timing slot 2.
+      byte_offset: 36
+    - name: TIMING3
+      description: Link timing slot 3.
+      byte_offset: 44
+    - name: TIMING4
+      description: Link timing slot 4.
+      byte_offset: 52
+    - name: TIMING5
+      description: Link timing slot 5.
+      byte_offset: 60
+    - name: TIMING6
+      description: Link timing slot 6.
+      byte_offset: 68
+    - name: TIMING7
+      description: Link timing slot 7.
+      byte_offset: 76
+    - name: MODE
+      description: Link operation.
+      byte_offset: 80
+      fieldset: MODE
+    - name: CFG54
+      description: Link configuration.
+      byte_offset: 84
+    - name: WINDOW
+      description: Timer 0 countdown, approximately 0.5 us per count. Expiry sets IRQSTAT.TMR0.
+      byte_offset: 100
+    - name: TICK
+      description: Timer 1 countdown, approximately 0.5 us per count. Expiry sets IRQSTAT.TMR1.
+      byte_offset: 104
+    - name: TX_BUF_PTR
+      description: Word-aligned transmit DMA buffer address. On CH592 only the low 16 bits are used for readback comparison.
+      byte_offset: 120
+    - name: RX_BUF_PTR
+      description: Word-aligned receive DMA buffer address.
+      byte_offset: 124
+
+fieldset/CMD:
+  fields:
+    - name: RX
+      description: Write to start reception. Reads active while receiving.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX
+      description: Write to start transmission. Reads active while transmitting.
+      bit_offset: 1
+      bit_size: 1
+    - name: FORCE_STOP
+      description: Request a stop.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/CRC_AA_CFG:
+  fields:
+    - name: AUTO
+      description: Link control bit used for automatic sequencing.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/IRQSTAT:
+  fields:
+    - name: BIT0
+      description: Observed after reception on CH585. Exact event source unknown.
+      bit_offset: 0
+      bit_size: 1
+    - name: BIT1
+      description: Event source unknown.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_EVENT
+      description: Standalone receive event, independent of CRC success. Write one to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_EVENT
+      description: Standalone transmit event. Does not establish on-air transmission. Write one to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: TMR0
+      description: WINDOW expiry. Write one to clear.
+      bit_offset: 17
+      bit_size: 1
+    - name: TMR1
+      description: TICK expiry. Write one to clear.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/GUARD:
+  fields:
+    - name: BIT0
+      description: Link control bit.
+      bit_offset: 0
+      bit_size: 1
+    - name: BIT1
+      description: Link control bit.
+      bit_offset: 1
+      bit_size: 1
+    - name: BIT2
+      description: Link control bit.
+      bit_offset: 2
+      bit_size: 1
+    - name: BIT3
+      description: Link control bit.
+      bit_offset: 3
+      bit_size: 1
+    - name: BIT17
+      description: Both values allowed WINDOW reload in polling tests.
+      bit_offset: 17
+      bit_size: 1
+    - name: BIT18
+      description: Link control bit.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/MODE:
+  fields:
+    - name: OP
+      description: Operation (1 receive, 2 transmit, 5 calibration).
+      bit_offset: 8
+      bit_size: 3

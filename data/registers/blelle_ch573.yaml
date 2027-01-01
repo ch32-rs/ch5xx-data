@@ -1,0 +1,129 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH573.
+block/BLE_LLE:
+  description: BLE link-layer engine.
+  items:
+    - name: CMD
+      description: Link command and activity flags.
+      byte_offset: 0
+      fieldset: CMD
+    - name: CRC_AA_CFG
+      description: Link configuration.
+      byte_offset: 4
+    - name: IRQSTAT
+      description: Software can set and clear bits 0, 8, 9 and 14 while idle. Clear selected bits by read-modify-write, preserving the upper state bits.
+      byte_offset: 8
+      fieldset: IRQSTAT
+    - name: GUARD
+      description: Link control bits. Bit 14 is toggled around COUNT writes. Interrupt routing is unverified.
+      byte_offset: 12
+      fieldset: GUARD
+    - name: TIMING0
+      description: Link timing slot 0.
+      byte_offset: 20
+    - name: TIMING1
+      description: Link timing slot 1.
+      byte_offset: 28
+    - name: TIMING2
+      description: Link timing slot 2.
+      byte_offset: 36
+    - name: TIMING3
+      description: Link timing slot 3.
+      byte_offset: 44
+    - name: TIMING4
+      description: Link timing slot 4.
+      byte_offset: 52
+    - name: TIMING5
+      description: Link timing slot 5.
+      byte_offset: 60
+    - name: TIMING6
+      description: Link timing slot 6.
+      byte_offset: 68
+    - name: TIMING7
+      description: Link timing slot 7.
+      byte_offset: 76
+    - name: MODE
+      description: Link operation.
+      byte_offset: 80
+      fieldset: MODE
+    - name: CFG58
+      description: Link configuration.
+      byte_offset: 88
+    - name: COUNT
+      description: Packet window countdown (TMR0).
+      byte_offset: 96
+    - name: TMR1
+      description: Timer 1 countdown.
+      byte_offset: 100
+
+fieldset/CMD:
+  fields:
+    - name: RX
+      description: Write to start reception. Reads active while receiving.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX
+      description: Write to start transmission. Reads active while transmitting.
+      bit_offset: 1
+      bit_size: 1
+    - name: FORCE_STOP
+      description: Request a stop.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/IRQSTAT:
+  fields:
+    - name: BIT0
+      description: Software writable while idle. Hardware event source unknown.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_PKT
+      description: Packet event observed for both valid and invalid CRCs.
+      bit_offset: 8
+      bit_size: 1
+    - name: TX_EVENT
+      description: Transmit event observed before COUNT reached zero. Does not establish on-air completion.
+      bit_offset: 9
+      bit_size: 1
+    - name: TMR0
+      description: Event observed on window expiry and during transmission.
+      bit_offset: 14
+      bit_size: 1
+    - name: TMR1
+      description: Timer 1 event in the iSLER register definitions.
+      bit_offset: 15
+      bit_size: 1
+    - name: RAW_STATE
+      description: Raw state observed during reception and transmission. Preserve on writes.
+      bit_offset: 16
+      bit_size: 6
+
+fieldset/GUARD:
+  fields:
+    - name: BIT0
+      description: Link control bit.
+      bit_offset: 0
+      bit_size: 1
+    - name: BIT8
+      description: Link control bit.
+      bit_offset: 8
+      bit_size: 1
+    - name: BIT9
+      description: Link control bit.
+      bit_offset: 9
+      bit_size: 1
+    - name: BIT14
+      description: Control bit toggled around COUNT writes.
+      bit_offset: 14
+      bit_size: 1
+    - name: BIT15
+      description: Link control bit.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MODE:
+  fields:
+    - name: OP
+      description: Operation (1 receive, 2 transmit, 5 calibration).
+      bit_offset: 0
+      bit_size: 3

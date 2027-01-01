@@ -54,4 +54,5 @@ cores:
     peripherals: []
     include_peripherals:
       - "../family/CH592.yaml"
+      - "../peripherals/CH592_BLE.yaml"
     include_interrupts: "../interrupts/CH592.yaml"

@@ -1,0 +1,98 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH573.
+block/BLE_BB:
+  description: BLE baseband, packet configuration and interrupt status.
+  items:
+    - name: CTRL
+      description: Radio control.
+      byte_offset: 0
+      fieldset: CTRL
+    - name: CRC_INIT
+      description: CRC initialization value.
+      byte_offset: 4
+      fieldset: CRC_INIT
+    - name: ACCESS_ADDR
+      description: 32-bit packet access address.
+      byte_offset: 8
+    - name: RXCFG18
+      description: Receiver demodulation configuration.
+      byte_offset: 24
+    - name: CFG
+      description: Automatic baseband control.
+      byte_offset: 44
+      fieldset: CFG
+    - name: RSSICFO
+      description: Receive signal measurement.
+      byte_offset: 48
+      access: Read
+      fieldset: RSSICFO
+    - name: TIMING
+      description: Baseband configuration.
+      byte_offset: 52
+    - name: STATR
+      description: CRC_ERR and CLKCAP are write-zero-to-clear (W0C). Writing one preserves the corresponding flag.
+      byte_offset: 56
+      fieldset: STATR
+
+fieldset/CTRL:
+  fields:
+    - name: CHANNEL
+      description: BLE logical channel number.
+      bit_offset: 0
+      bit_size: 6
+    - name: WHITEN_OFF
+      description: Set to disable data whitening.
+      bit_offset: 6
+      bit_size: 1
+    - name: SHUT
+      description: Shutdown control. Preserve when updating the channel.
+      bit_offset: 7
+      bit_size: 1
+    - name: TX_POWER
+      description: Transmit power code.
+      bit_offset: 8
+      bit_size: 6
+    - name: START
+      description: Baseband start control.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/CRC_INIT:
+  fields:
+    - name: SEED
+      description: Initial CRC state.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/CFG:
+  fields:
+    - name: ARM
+      description: Baseband arm control.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/RSSICFO:
+  fields:
+    - name: RSSI
+      description: Received signal strength as a signed two’s complement byte.
+      bit_offset: 15
+      bit_size: 8
+
+fieldset/STATR:
+  fields:
+    - name: TIMER1
+      description: Timer 1 event.
+      bit_offset: 1
+      bit_size: 1
+    - name: TIMER2
+      description: Timer 2 event.
+      bit_offset: 4
+      bit_size: 1
+    - name: CRC_ERR
+      description: CRC failure sampled at receive completion.
+      bit_offset: 5
+      bit_size: 1
+    - name: CLKCAP
+      description: Early receive capture preceding the LLE RX_PKT event.
+      bit_offset: 6
+      bit_size: 1

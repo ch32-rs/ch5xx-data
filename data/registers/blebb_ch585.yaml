@@ -1,0 +1,136 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH585 and CH592.
+block/BLE_BB:
+  description: BLE baseband, packet configuration and interrupt status.
+  items:
+    - name: CTRL
+      description: Radio control.
+      byte_offset: 0
+      fieldset: CTRL
+    - name: CRC_INIT
+      description: CRC initialization value.
+      byte_offset: 4
+      fieldset: CRC_INIT
+    - name: ACCESS_ADDR
+      description: 32-bit packet access address.
+      byte_offset: 8
+    - name: RXCFG10
+      description: Receiver configuration. The high byte has a separate RXGAIN write view.
+      byte_offset: 16
+    - name: RXGAIN
+      description: Receiver gain. Use a byte store to preserve the other RXCFG10 bytes.
+      byte_offset: 19
+      access: Write
+      bit_size: 8
+    - name: RXCFG18
+      description: Receiver demodulation configuration.
+      byte_offset: 24
+      fieldset: RXCFG18
+    - name: CFG
+      description: Automatic baseband control.
+      byte_offset: 44
+      fieldset: CFG
+    - name: RSSICFO
+      description: Receive signal measurement.
+      byte_offset: 48
+      access: Read
+      fieldset: RSSICFO
+    - name: TIMING
+      description: Baseband configuration.
+      byte_offset: 52
+    - name: STATR
+      description: Interrupt status (W1C). Write a mask of events to clear. Avoid read-modify-write.
+      byte_offset: 56
+      fieldset: STATR
+    - name: CFG3C
+      description: Baseband configuration.
+      byte_offset: 60
+    - name: CH_IDX
+      description: Channel-related index. Its effect on radio operation is unknown.
+      byte_offset: 92
+      fieldset: CH_IDX
+
+fieldset/CTRL:
+  fields:
+    - name: CHANNEL
+      description: BLE logical channel number. Transmissions on advertising channels 37 and 38 followed this field even when CH_IDX differed.
+      bit_offset: 0
+      bit_size: 6
+    - name: WHITEN_OFF
+      description: Set to disable data whitening.
+      bit_offset: 6
+      bit_size: 1
+    - name: PHY_2M
+      description: Clear for 1M, set for 2M.
+      bit_offset: 7
+      bit_size: 1
+    - name: IDLE
+      description: Idle direction.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIR_RX
+      description: Receive direction.
+      bit_offset: 9
+      bit_size: 1
+    - name: TX_TRIG
+      description: Transmit trigger.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/CRC_INIT:
+  fields:
+    - name: SEED
+      description: Initial CRC state.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/RXCFG18:
+  fields:
+    - name: DEMOD
+      description: Rate-dependent demodulation setting.
+      bit_offset: 0
+      bit_size: 10
+
+fieldset/CFG:
+  fields:
+    - name: ARM
+      description: Baseband arm control.
+      bit_offset: 0
+      bit_size: 2
+    - name: TX_POWER
+      description: Transmit power code. Encoding is chip specific.
+      bit_offset: 25
+      bit_size: 6
+
+fieldset/RSSICFO:
+  fields:
+    - name: RSSI
+      description: Received signal strength as a signed two’s complement byte.
+      bit_offset: 15
+      bit_size: 8
+
+fieldset/STATR:
+  fields:
+    - name: BIT4
+      description: Timer event.
+      bit_offset: 4
+      bit_size: 1
+    - name: CRC_ERR
+      description: CRC failure sampled at receive completion.
+      bit_offset: 5
+      bit_size: 1
+    - name: CLKCAP
+      description: Receive capture event. Packet completion is reported separately by LLE.
+      bit_offset: 6
+      bit_size: 1
+    - name: BIT7
+      description: Timer event.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/CH_IDX:
+  fields:
+    - name: INDEX
+      description: Raw index used by the radio driver.
+      bit_offset: 0
+      bit_size: 9

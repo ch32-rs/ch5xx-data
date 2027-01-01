@@ -1,0 +1,181 @@
+# Register views based on wchble RF accesses and ch32fun iSLER.
+# CH582/583.
+block/BLE_RFEND:
+  description: BLE RF front end and calibration results.
+  items:
+    - name: CAL_TRIG
+      description: Calibration controls.
+      byte_offset: 4
+      fieldset: CAL_TRIG
+    - name: PATH_EN
+      description: RF path control.
+      byte_offset: 8
+      fieldset: PATH_EN
+    - name: CTRL
+      description: Calibration strobes.
+      byte_offset: 12
+      fieldset: CTRL
+    - name: CFG0
+      description: Analog configuration.
+      byte_offset: 40
+    - name: FREQMODE
+      description: Synthesizer mode.
+      byte_offset: 44
+      fieldset: FREQMODE
+    - name: VCO_CTRL
+      description: Band selection and compensation anchors.
+      byte_offset: 56
+      fieldset: VCO_CTRL
+    - name: FILTER
+      description: RX filter calibration.
+      byte_offset: 80
+      fieldset: FILTER
+    - name: ADC_CTRL
+      description: Receive ADC configuration.
+      byte_offset: 88
+      fieldset: ADC_CTRL
+    - name: TUNE_CO
+      description: VCO tuning result.
+      byte_offset: 144
+      access: Read
+      fieldset: TUNE_CO
+    - name: TUNE_GA
+      description: GA result.
+      byte_offset: 148
+      access: Read
+      fieldset: TUNE_GA
+    - name: FILTMEAS
+      description: RX filter measurement.
+      byte_offset: 156
+      access: Read
+      fieldset: FILTMEAS
+    - name: CO_TABLE
+      description: Packed CO compensation words.
+      byte_offset: 160
+      array:
+        len: 10
+        stride: 4
+    - name: GA_TABLE
+      description: Packed GA compensation words.
+      byte_offset: 200
+      array:
+        len: 3
+        stride: 4
+
+fieldset/CAL_TRIG:
+  fields:
+    - name: TX_TUNE_TRIGGER
+      description: VCO tuning trigger.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_CAL_MODE
+      description: Transmit calibration mode.
+      bit_offset: 4
+      bit_size: 1
+    - name: TXF_ENABLE
+      description: Transmit filter tuning trigger.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_FILTER_MODE
+      description: Receive filter calibration control.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/PATH_EN:
+  fields:
+    - name: RX_ADC_PATH
+      description: RX ADC path enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: TX_CAL_PATH
+      description: RF path used for TX calibration.
+      bit_offset: 17
+      bit_size: 1
+    - name: PATH20
+      description: Enabled during RF operation.
+      bit_offset: 20
+      bit_size: 1
+    - name: RX_FILTER_PATH
+      description: RX filter path enable.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/CTRL:
+  fields:
+    - name: FILTER
+      description: Filter control strobe.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_ADC
+      description: Receive ADC control strobe.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/FREQMODE:
+  fields:
+    - name: FRAC_EN
+      description: Fractional synthesizer enable. Clear for BLE channel selection.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/VCO_CTRL:
+  fields:
+    - name: CO
+      description: CO compensation anchor.
+      bit_offset: 0
+      bit_size: 6
+    - name: BAND_CODE
+      description: Band selection field updated during tuning.
+      bit_offset: 8
+      bit_size: 9
+    - name: GA
+      description: GA compensation anchor.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/FILTER:
+  fields:
+    - name: VALUE
+      description: RX filter calibration code.
+      bit_offset: 0
+      bit_size: 5
+    - name: ENABLE
+      description: Apply the RX filter code.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/ADC_CTRL:
+  fields:
+    - name: ADC_REF
+      description: ADC reference control.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/TUNE_CO:
+  fields:
+    - name: CO
+      description: CO measurement.
+      bit_offset: 0
+      bit_size: 6
+    - name: READY
+      description: Ready when both bits are set.
+      bit_offset: 25
+      bit_size: 2
+
+fieldset/TUNE_GA:
+  fields:
+    - name: GA
+      description: GA measurement.
+      bit_offset: 10
+      bit_size: 7
+
+fieldset/FILTMEAS:
+  fields:
+    - name: VALUE
+      description: Filter measurement.
+      bit_offset: 0
+      bit_size: 5
+    - name: STATUS
+      description: Filter measurement status.
+      bit_offset: 8
+      bit_size: 1

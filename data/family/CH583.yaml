@@ -155,9 +155,7 @@
     version: ch583
     block: USB
 
-# Placeholder: the vendor SVD lists BLE at this address but gives it no
-# registers, so there is nothing to generate yet. Kept so the base address
-# stays recorded.
+# Preserve the SVD window. Chip-specific includes supply the decoded blocks.
 - name: BLE
   address: 0x4000C000
 
